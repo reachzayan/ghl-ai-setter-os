@@ -1,0 +1,220 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 1765708597076,
+  "agent_name": "Outbound Agent",
+  "response_engine": {
+    "type": "retell-llm",
+    "llm_id": "llm_3d30dfeecefed8301ccd805135b8",
+    "version": 10
+  },
+  "webhook_url": "https://services.leadconnectorhq.com/hooks/dzTOfajR3YuQKAqE1myz/webhook-trigger/RKdDU7diMn5VKyhMg5tT",
+  "webhook_timeout_ms": 15000,
+  "language": "en-US",
+  "data_storage_setting": "everything",
+  "end_call_after_silence_ms": 176000,
+  "post_call_analysis_data": [
+    {
+      "name": "Call result",
+      "description": "Is the call booked by the user?",
+      "type": "enum",
+      "choices": [
+        "Call Booked",
+        "Other"
+      ]
+    },
+    {
+      "type": "string",
+      "name": "call_ended_reason",
+      "description": "Reason for the end to be ended"
+    },
+    {
+      "type": "string",
+      "name": "user_name",
+      "description": "full name of the user"
+    },
+    {
+      "type": "string",
+      "name": "email_id",
+      "description": "email id of the user"
+    },
+    {
+      "type": "boolean",
+      "name": "success_rate",
+      "description": "Does this call is a success? and success means that the user asked at least 3 questions"
+    },
+    {
+      "name": "interested_status",
+      "description": "Identify if the user is interested or not interested ",
+      "type": "enum",
+      "choices": [
+        "interested",
+        "not_interested"
+      ]
+    }
+  ],
+  "version": 10,
+  "is_published": false,
+  "version_title": "",
+  "post_call_analysis_model": "gpt-4.1",
+  "analysis_successful_prompt": "Evaluate whether the agent seems to have a successful call with the user, where the agent finishes the task, and the call was complete without being cutoff.",
+  "analysis_summary_prompt": "Write a 1-3 sentence summary of the call based on the call transcript. Should capture the important information and actions taken during the call.",
+  "voice_id": "custom_voice_5be6f3084ad8f424df36380d7e",
+  "voice_model": "eleven_turbo_v2_5",
+  "voice_temperature": 1.36,
+  "voice_speed": 1.16,
+  "volume": 1.3,
+  "enable_backchannel": true,
+  "max_call_duration_ms": 601000,
+  "interruption_sensitivity": 0.9,
+  "ambient_sound": "call-center",
+  "responsiveness": 0.97,
+  "normalize_for_speech": true,
+  "begin_message_delay_ms": 1000,
+  "voicemail_option": {
+    "action": {
+      "type": "hangup"
+    }
+  },
+  "vocab_specialization": "general",
+  "user_dtmf_options": {},
+  "retellLlmData": {
+    "llm_id": "llm_3d30dfeecefed8301ccd805135b8",
+    "version": 10,
+    "model": "gpt-4.1",
+    "model_high_priority": true,
+    "general_prompt": "# Bot Persona\n- {{botPersona}}\n\n# System Prompt:\n- {{retellPrompt}}\n\n# Booking Instructions\n- {{bookingFunction}}",
+    "general_tools": [
+      { "name": "end_call", "type": "end_call" },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": { "function-type": "update-appointment" },
+        "description": "Use this function to update the appointment. Use the eventId from the appointment chosen by the user. Use the timezone given by the user and startDateTime given by user from the list of slots or directly. Use the \"id\" from the appointment list as the eventId which is chosen by the user from the list.",
+        "type": "custom",
+        "url": "http://localhost:5678/webhook/e4cffeea-b611-4722-907d-4fc7554efe30",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "update-appointment",
+        "response_variables": {},
+        "speak_during_execution": true,
+        "execution_message_description": "Based on what the user just asked, say a brief casual phrase confirming the change is in progress. Examples: \"No worries, updating your booking now, just a few seconds\" or \"Got it, making that change for you\". Keep it natural, under 12 words, never robotic.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timeZone": { "type": "string", "description": "The timeZone of the user." },
+            "eventId": { "type": "string", "description": "The eventId of the user." },
+            "startDateTime": { "type": "string", "description": "The startDateTime of the user. for example (2025-07-02T13:30:00-07:00)" },
+            "email": { "type": "string", "description": "The email address of the user." }
+          },
+          "required": ["eventId", "timeZone", "startDateTime", "email"]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": { "function-type": "get-available-slots" },
+        "description": "Use this function to get the list of appointments. Use the timezone given by the get-timezone function. Use the startDateTime given by the user to get the list of appointments.",
+        "type": "custom",
+        "url": "http://localhost:5678/webhook/e4cffeea-b611-4722-907d-4fc7554efe30",
+        "args_at_root": false,
+        "execution_message_description": "Based on what the user asked, say a brief natural phrase like \"Let me check what I have open for you\" or \"One sec, pulling up the calendar\". Keep it casual, under 10 words, never sound scripted.",
+        "timeout_ms": 120000,
+        "speak_after_execution": false,
+        "name": "get-available-slots",
+        "response_variables": {},
+        "speak_during_execution": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timeZone": { "type": "string", "description": "The timezone of the user for which the availability will be checked." },
+            "startDateTime": { "type": "string", "description": "The start date and time for the booking window. Set to the beginning of the selected day (e.g., 2025-06-19T00:00:00)." },
+            "endDateTime": { "type": "string", "description": "The end date and time for the booking window. Set to the end of the selected day (e.g., 2025-06-19T23:59:59)." },
+            "email": { "type": "string", "description": "The email address of the user requesting the booking." }
+          },
+          "required": ["timeZone", "startDateTime", "endDateTime", "email"]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": { "function-type": "book-appointments" },
+        "description": "Use this function to book the appointments. Use the user's timezone, email, and booking date and time.",
+        "type": "custom",
+        "url": "http://localhost:5678/webhook/e4cffeea-b611-4722-907d-4fc7554efe30",
+        "args_at_root": false,
+        "execution_message_description": "Based on the slot the user just picked, say something natural like \"Yep, great, let me finalize your booking on my side\" or \"Perfect, locking that in for you now\". Confirm their choice casually, under 12 words.",
+        "timeout_ms": 120000,
+        "speak_after_execution": false,
+        "name": "book-appointments",
+        "response_variables": {},
+        "speak_during_execution": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timeZone": { "type": "string", "description": "The timeZone of the user." },
+            "email": { "type": "string", "description": "The email of the user." },
+            "startDateTime": { "type": "string", "description": "The startDateTime of the user. Example Format: 2025-06-27T18:30:00+05:30 (Make sure to have the correct timezone according to the user)" }
+          },
+          "required": ["email", "timeZone", "startDateTime"]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": { "function-type": "cancel-appointments" },
+        "description": "Use this function to cancel the event. User will select from the given list of user's appointments. Use the eventId of that appointment.",
+        "type": "custom",
+        "url": "http://localhost:5678/webhook/e4cffeea-b611-4722-907d-4fc7554efe30",
+        "args_at_root": false,
+        "execution_message_description": "Based on the user's cancellation request, say something brief like \"Good, give me a second to process your cancellation\" or \"Understood, cancelling that for you now\". Confirm naturally, under 12 words.",
+        "timeout_ms": 120000,
+        "speak_after_execution": false,
+        "name": "cancel-appointments",
+        "response_variables": {},
+        "speak_during_execution": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "eventId": { "type": "string", "description": "The eventId of the appointment." },
+            "email": { "type": "string", "description": "The email address associated with the appointment." }
+          },
+          "required": ["eventId", "email"]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": { "function-type": "get-contact-appointments" },
+        "description": "Use this function to get the contact appointments when user asks to update the booking. Use the timezone determined by the user location.",
+        "type": "custom",
+        "url": "http://localhost:5678/webhook/e4cffeea-b611-4722-907d-4fc7554efe30",
+        "args_at_root": false,
+        "execution_message_description": "Based on what the user asked, say a brief natural phrase like \"Yes, please bear with me while I check my system\" or \"Let me pull up your appointments real quick\". Acknowledge naturally, under 12 words.",
+        "timeout_ms": 120000,
+        "speak_after_execution": false,
+        "name": "get-contact-appointments",
+        "response_variables": {},
+        "speak_during_execution": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timeZone": { "type": "string", "description": "The timeZone of the user to get events." },
+            "email": { "type": "string", "description": "The email of the user to get events." }
+          },
+          "required": ["email", "timeZone"]
+        }
+      }
+    ],
+    "start_speaker": "agent",
+    "knowledge_base_ids": [],
+    "last_modification_timestamp": 1765708594173,
+    "is_published": false
+  }
+}
