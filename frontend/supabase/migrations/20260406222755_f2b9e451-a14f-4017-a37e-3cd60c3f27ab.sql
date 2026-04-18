@@ -1,0 +1,2 @@
+-- Restore Setter-1 configuration from full prompt (the setter/the operator AI clone for GHL AI Setter OS)
+-- Read the SQL from the generated file
